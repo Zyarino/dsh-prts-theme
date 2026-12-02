@@ -1,0 +1,3 @@
+- insert:
+    - id: prts-theme
+      name: '@yunkersek/dsh-prts-theme'

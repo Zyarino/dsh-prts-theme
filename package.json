@@ -1,0 +1,59 @@
+{
+  "name": "@yunkersek/dsh-prts-theme",
+  "version": "1.0.1",
+  "description": "PRTS theme for DeepSeek Harness (DSH) Web GUI: terminal-dark and daylight palettes, redrawn controls, square progress meters, PRTS dropdowns and dialogs.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "preview.html",
+    "LICENSE",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "theme",
+    "prts",
+    "arknights",
+    "terminal"
+  ],
+  "license": "MIT",
+  "author": "dsh-prts authors",
+  "homepage": "https://github.com/Zyarino/dsh-prts-theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zyarino/dsh-prts-theme.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/Zyarino/dsh-prts-theme/issues"
+  }
+}
