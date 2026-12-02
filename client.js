@@ -800,6 +800,10 @@ html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
   backdrop-filter: blur(2px);
 }
 
+
+/* The built-in appearance block is hidden while this skin is active. */
+[data-prts-hidden] { display: none !important; }
+
 `;
 
     function readChoice() {
@@ -899,10 +903,11 @@ html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
           'prts-theme: prts-dark registration',
         );
 
-        // setTheme() is best effort: it keeps the service snapshot (and icon set)
-        // in sync when the id is accepted, but the palette no longer depends on it.
+        // No chooser: while this plugin is enabled the terminal palette is the
+        // only appearance. The built-in light/dark/system row is hidden, and any
+        // theme/change the service fires is answered by re-asserting the skin, so
+        // the two can no longer fight over `data-ds-dark-theme` or the tokens.
         let lastPushed = null;
-        const startedAt = Date.now();
 
         const pushTheme = (id) => {
           try {
@@ -915,54 +920,61 @@ html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
           }
         };
 
-        const selectTheme = (id) => {
-          writeChoice(id);
-          if (id === 'default') {
-            paintSelection('system');
-            pushTheme('system');
-            return;
-          }
-          paintSelection(id);
-          pushTheme(id);
+        const assertSkin = () => {
+          paintSelection('prts-dark');
         };
 
-        const initial = readChoice();
-        if (PRTS_IDS.includes(initial)) {
-          paintSelection(initial);
-          pushTheme(initial);
-        } else {
-          paintSelection('system');
-        }
+        assertSkin();
+        pushTheme('prts-dark');
 
-        ctx.on('theme/change', (snapshot) => {
-          if (
-            lastPushed &&
-            lastPushed.id === snapshot.preference &&
-            Date.now() - lastPushed.at < 600
-          ) {
-            lastPushed = null;
-            return;
-          }
-          const preference = snapshot.preference;
-          if (PRTS_IDS.includes(preference)) {
-            paintSelection(preference);
-            return;
-          }
-          // Right after mount the service restores the persisted preference;
-          // that is not a user gesture, so the stored skin stays put.
-          if (Date.now() - startedAt < 2000) return;
-          paintSelection(preference);
-          writeChoice('default');
+        ctx.on('theme/change', () => {
+          // The service restores or rewrites its persisted preference; the skin
+          // wins, because the row that could change it is not reachable any more.
+          window.setTimeout(assertSkin, 0);
         });
 
+        /* The built-in "外观" block (浅色 / 深色 / 跟随系统) is a host slot we
+           cannot unregister, so it is hidden: find its heading, walk up until the
+           container would start swallowing the next section, and drop that node. */
+        const hideBuiltinAppearance = () => {
+          const dialogs = document.querySelectorAll(
+            "[role='dialog'][aria-modal='true'], [role='alertdialog']",
+          );
+          for (const dialog of dialogs) {
+            if (!(dialog.textContent || '').includes('外观')) continue;
+            for (const node of dialog.querySelectorAll('*')) {
+              if (node.children.length > 2) continue;
+              if ((node.textContent || '').trim() !== '外观') continue;
+              let card = node;
+              for (let depth = 0; depth < 4; depth += 1) {
+                const parent = card.parentElement;
+                if (!parent || parent === dialog) break;
+                if ((parent.textContent || '').includes('字号大小')) break;
+                card = parent;
+              }
+              card.setAttribute('data-prts-hidden', '');
+              break;
+            }
+          }
+        };
 
-
-        ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
-          name: 'settings.general.item',
-          id: 'prts-theme',
-          order: 12,
-          inject: () => ({ readChoice, selectTheme }),
-        }, PrtsThemeRow)), 'prts-theme: settings row');
+        ctx.effect(() => {
+          let queued = 0;
+          const run = () => {
+            queued = 0;
+            hideBuiltinAppearance();
+          };
+          const schedule = () => {
+            if (!queued) queued = window.setTimeout(run, 60);
+          };
+          const observer = new MutationObserver(schedule);
+          observer.observe(document.body, { childList: true, subtree: true });
+          run();
+          return () => {
+            observer.disconnect();
+            if (queued) window.clearTimeout(queued);
+          };
+        }, 'prts-theme: hide built-in appearance');
 
 
       },
