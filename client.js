@@ -14,7 +14,7 @@
  * picking a built-in appearance surrenders the skin.
  */
 window.__ModuleLoader__.load({
-  id: '@local/prts-theme',
+  id: '@yunkersek/dsh-prts-theme',
   factory(require) {
     const React = require('react')
 
