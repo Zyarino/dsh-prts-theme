@@ -15,7 +15,7 @@
  * picking a built-in appearance surrenders the skin.
  */
 window.__ModuleLoader__.load({
-  id: '@yunkersek/dsh-prts-theme',
+  id: '@local/prts-theme',
   factory(require) {
     const React = require('react')
 
@@ -391,6 +391,26 @@ window.__ModuleLoader__.load({
      * stroke are plain CSS, so the skin carries them in one stylesheet that
      * only applies while a PRTS theme is active.
      */
+    /**
+     * The palette travels in this stylesheet, not only through the theme
+     * service: ui-theme restores its persisted preference (usually `system`)
+     * right after mount, which would otherwise repaint the app with built-in
+     * tokens on every reload. `!important` beats the presenter's inline
+     * custom properties, so the PRTS palette survives that restore until the
+     * user really picks a built-in appearance.
+     */
+    const tokenRules = (selector, tokens) => {
+      const body = Object.keys(tokens)
+        .map((name) => `  ${name}: ${tokens[name]} !important;`)
+        .join('\n');
+      return `${selector} {\n${body}\n}\n`;
+    };
+    const TOKEN_CSS =
+      "html[data-prts-theme='dark'] { color-scheme: dark; }\n" +
+      "html[data-prts-theme='light'] { color-scheme: light; }\n" +
+      tokenRules("html[data-prts-theme='dark'] body", DARK_TOKENS) +
+      tokenRules("html[data-prts-theme='light'] body", LIGHT_TOKENS);
+
     const STYLE = `
 html[data-prts-theme] body {
   --dsw-radius-xs: 2px;
@@ -960,11 +980,16 @@ dialog[open]::backdrop {
         const root = document.documentElement;
 
         const paintSelection = (preference) => {
-          if (preference === 'prts-dark' || preference === 'prts-light') {
-            root.setAttribute('data-prts-theme', preference === 'prts-dark' ? 'dark' : 'light');
-          } else {
-            root.removeAttribute('data-prts-theme');
-          }
+          const skin = PRTS_IDS.includes(preference)
+            ? (preference === 'prts-dark' ? 'dark' : 'light')
+            : null;
+          const paint = (el) => {
+            if (!el) return;
+            if (skin) el.setAttribute('data-prts-theme', skin);
+            else el.removeAttribute('data-prts-theme');
+          };
+          paint(document.documentElement);
+          paint(document.body);
         };
 
         ctx.effect(() => {
@@ -972,7 +997,14 @@ dialog[open]::backdrop {
           style.setAttribute('data-prts-theme-style', '');
           style.textContent = STYLE;
           document.head.appendChild(style);
-          return () => style.remove();
+          const tokens = document.createElement('style');
+          tokens.setAttribute('data-prts-theme-tokens', '');
+          tokens.textContent = TOKEN_CSS;
+          document.head.appendChild(tokens);
+          return () => {
+            style.remove();
+            tokens.remove();
+          };
         }, 'prts-theme: shell stylesheet');
 
         ctx.effect(
@@ -984,35 +1016,60 @@ dialog[open]::backdrop {
           'prts-theme: prts-light registration',
         );
 
+        // setTheme() is best effort: it keeps the service snapshot (and icon set)
+        // in sync when the id is accepted, but the palette no longer depends on it.
+        let lastPushed = null;
+        const startedAt = Date.now();
+
+        const pushTheme = (id) => {
+          try {
+            if (theme.getTheme().preference !== id) {
+              lastPushed = { id, at: Date.now() };
+              theme.setTheme(id);
+            }
+          } catch (error) {
+            /* ids the service does not persist are simply skipped */
+          }
+        };
+
         const selectTheme = (id) => {
           writeChoice(id);
           if (id === 'default') {
-            // Surrender the skin: back to the built-in preference (system).
-            if (theme.getTheme().preference !== 'system') theme.setTheme('system');
             paintSelection('system');
+            pushTheme('system');
             return;
           }
-          theme.setTheme(id);
           paintSelection(id);
+          pushTheme(id);
         };
 
-        // Restore the stored skin before listening, so the first change event
-        // is not mistaken for the user leaving the skin.
         const initial = readChoice();
         if (PRTS_IDS.includes(initial)) {
-          selectTheme(initial);
+          paintSelection(initial);
+          pushTheme(initial);
         } else {
-          paintSelection(theme.getTheme().preference);
+          paintSelection('system');
         }
 
         ctx.on('theme/change', (snapshot) => {
-          const preference = snapshot.preference;
-          paintSelection(preference);
-          if (!PRTS_IDS.includes(preference) && readChoice() !== 'default') {
-            // The user picked a built-in appearance; remember that choice so a
-            // reload does not drag the PRTS skin back.
-            writeChoice('default');
+          if (
+            lastPushed &&
+            lastPushed.id === snapshot.preference &&
+            Date.now() - lastPushed.at < 600
+          ) {
+            lastPushed = null;
+            return;
           }
+          const preference = snapshot.preference;
+          if (PRTS_IDS.includes(preference)) {
+            paintSelection(preference);
+            return;
+          }
+          // Right after mount the service restores the persisted preference;
+          // that is not a user gesture, so the stored skin stays put.
+          if (Date.now() - startedAt < 2000) return;
+          paintSelection(preference);
+          writeChoice('default');
         });
 
         ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
