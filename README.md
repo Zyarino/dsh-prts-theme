@@ -6,9 +6,9 @@
 | --- | --- | --- | --- |
 | `prts-dark` | PRTS 主题 · 终端（暗） | Storybook 工具栏「主题 终端（暗）」 | 近黑画布 `#0f0f10` + 官网青 `#18d1ff`，游戏内终端界面 |
 
-装上后**默认直接切到终端暗色**，不需要进设置；在「设置 → 外观」顶部新增的一行里可切回「默认（跟随系统外观）」。
+装上即生效：插件启用期间只有终端一套配色，设置里没有可切换的选项，内置的「外观：浅色 / 深色 / 跟随系统」整块会被隐藏。想回到内置外观，在插件管理里停用本插件即可（样式表随之卸载）。
 
-> 1.0.2 起只保留「终端（暗）」这一套皮肤：日间亮色与内置浅色外观叠加时容易互相覆盖，已移除，需要亮色时请选「默认」。
+> 1.0.2 起只保留「终端（暗）」这一套皮肤：日间亮色与内置浅色外观叠加时容易互相覆盖，已移除；切换入口也一并去掉，避免两套开关打架。
 
 ## 目录
 
@@ -88,10 +88,10 @@ plugin_manager action=install_bundle target=E:\Codes\prts-theme
 ## 实现要点
 
 - `client.js` 通过 `ctx.theme.register({ id, colorScheme, tokens })` 注册，`tokens` 是 `--dsw-alias-*` / `--dsw-specific-*` 变量名 → 色值，暗色 152 项、亮色 154 项，即 `design-platform.css` 里出现的全部 alias（人工真值 134 项 + 自动映射补齐的 18 项系统件）。
-- 运行时切换用 `ctx.theme.setTheme(id)`，并写 `localStorage['prts-theme:choice']`；选「跟随系统」时把偏好交还 `system`，不劫持。
-- 监听 `theme/change`：一旦用户在内置 light/dark/system 里切换，自动退回「跟随系统」，避免和内置开关打架。
+- 注册 `prts-dark` 后用 `ctx.theme.setTheme('prts-dark')` 把服务快照对齐（尽力而为，配色不依赖它）；不再提供选择器，也不再把偏好交还 `system`。
+- 监听 `theme/change`：无论服务把偏好改成什么，都立刻按皮肤重新着色，并同步 `data-ds-dark-theme` / `data-ds-theme-source`，让内置快照翻不回浅色。
 - 样式覆盖（圆角/焦点/选中/角标）由 `ctx.effect` 注册一份全局 `<style>`，卸载时自动清理。
-- 设置行注册在 `settings.general.item`，`order: 12`，排在原生「外观」行之后，外观是 PRTS 的两张卡片。
+- 内置「外观」块是宿主 slot，无法注销，改成运行时隐藏：按标题「外观」定位，向上找到只包住这一块的容器加 `data-prts-hidden`，MutationObserver 60ms 去抖跟随设置面板开合。
 
 ## 与已装插件的冲突
 
