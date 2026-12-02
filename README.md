@@ -1,13 +1,14 @@
-# PRTS 主题 · @yunkersek/dsh-prts-theme
+# PRTS 主题 · @local/prts-theme
 
 把 [prts-design](https://mooncellwiki.github.io/prts-design/storybook/)（明日方舟 PRTS wiki 的设计系统）的配色带进 DeepSeek Harness。注册两个真主题：
 
 | 主题 id | 名称 | 对应设计系统 | 气质 |
 | --- | --- | --- | --- |
 | `prts-dark` | PRTS 主题 · 终端（暗） | Storybook 工具栏「主题 终端（暗）」 | 近黑画布 `#0f0f10` + 官网青 `#18d1ff`，游戏内终端界面 |
-| `prts-light` | PRTS 主题 · 日间（亮） | Storybook「宿主页面：prts.wiki」 | 浅灰画布 `#f5f5f5` + 游戏内蓝 `#0098dc`，wiki 阅读界面 |
 
-装上后**默认直接切到终端暗色**，不需要进设置；在「设置 → 外观」顶部新增的一行里可随时切回跟随系统或日间亮色。
+装上后**默认直接切到终端暗色**，不需要进设置；在「设置 → 外观」顶部新增的一行里可切回「默认（跟随系统外观）」。
+
+> 1.0.2 起只保留「终端（暗）」这一套皮肤：日间亮色与内置浅色外观叠加时容易互相覆盖，已移除，需要亮色时请选「默认」。
 
 ## 目录
 
@@ -55,7 +56,7 @@ DSH 的 CSS module 编译后类名形如 `_newSession_<hash>_<line>`。主题用
 
 只覆盖视觉属性（色值、描边、圆角、字距、阴影、伪元素），不动布局与交互；暗亮各一套，按 `html[data-prts-theme='dark'|'light']` 分流。
 
-改完 `client.js` 用 `plugin_manager action=remove_bundle target="@yunkersek/dsh-prts-theme"` 再 `install_bundle target=E:\Codes\prts-theme` 重装即可热应用，不必刷新页面。（对已装包直接 `install_bundle` 会返回 `already-installed`，中间必须摘一次。）
+改完 `client.js` 用 `plugin_manager action=remove_bundle target="@local/prts-theme"` 再 `install_bundle target=E:\Codes\prts-theme` 重装即可热应用，不必刷新页面。（对已装包直接 `install_bundle` 会返回 `already-installed`，中间必须摘一次。）
 
 验证方式：宿主窗口不允许外部注入按键、浏览器通道也拒绝打开宿主地址，所以只能截图取色 + 人眼确认——已核对新会话板底 `rgb(22,49,57)`、青描边、发送键 `#18d1ff`，以及时间线 dock 进度条的方形平轨、绿/青分段、pending 条纹与 `60.00%` 百分比排版（对照图 `docs/progress-before-after.png`）；设置行、亮色皮肤、各控件悬停态必须人工点一下。
 
@@ -75,19 +76,14 @@ DSH 的 CSS module 编译后类名形如 `_newSession_<hash>_<line>`。主题用
 
 流动光泽改成窄扫描线（`rgba(255,255,255,.18)`），保留「正在跑」的暗示但不带高光质感。
 
-## 安装
+## 安装（已在本机完成）
 
-```bash
-# A. 作为 DSH bundle 安装（推荐，热生效，不必刷新页面）
-plugin_manager install_bundle target "@yunkersek/dsh-prts-theme"
-#  或先放进 profile： npm i @yunkersek/dsh-prts-theme
-
-# B. 本地目录安装（开发时）
-plugin_manager install_bundle target "E:/Codes/prts-theme"
+```powershell
+# 在 DSH 里
+plugin_manager action=install_bundle target=E:\Codes\prts-theme
 ```
 
-对已装包重复 `install_bundle` 会返回 `already-installed`；改完样式要热更新时，先 `remove_bundle target "@yunkersek/dsh-prts-theme"` 再装一次。
-卸载：`plugin_manager remove_bundle target "@yunkersek/dsh-prts-theme"`。
+包以 `link:E:/Codes/prts-theme` 挂进 `profiles/desktop`，改完文件后重装一次（或重载页面）即生效；不需要发布 npm。
 
 ## 实现要点
 
@@ -95,11 +91,11 @@ plugin_manager install_bundle target "E:/Codes/prts-theme"
 - 运行时切换用 `ctx.theme.setTheme(id)`，并写 `localStorage['prts-theme:choice']`；选「跟随系统」时把偏好交还 `system`，不劫持。
 - 监听 `theme/change`：一旦用户在内置 light/dark/system 里切换，自动退回「跟随系统」，避免和内置开关打架。
 - 样式覆盖（圆角/焦点/选中/角标）由 `ctx.effect` 注册一份全局 `<style>`，卸载时自动清理。
-- 设置行注册在 `settings.general.item`，`order: 12`，排在原生「外观」行之后，外观是 PRTS 的三张卡片。
+- 设置行注册在 `settings.general.item`，`order: 12`，排在原生「外观」行之后，外观是 PRTS 的两张卡片。
 
 ## 与已装插件的冲突
 
-`profiles/desktop/cordis.patch.yml` 里有一条陈旧的 `theme-prts`（`@ash-qw/dsh-theme-prts`），该包并未安装，属于悬空引用、不参与加载；本主题用独立 id `prts-theme` / `prts-dark` / `prts-light`，不与之冲突。若要清理可直接删掉那条 patch 行。
+`profiles/desktop/cordis.patch.yml` 里有一条陈旧的 `theme-prts`（`@ash-qw/dsh-theme-prts`），该包并未安装，属于悬空引用、不参与加载；本主题用独立 id `prts-theme` / `prts-dark`，不与之冲突。若要清理可直接删掉那条 patch 行。
 
 ## 许可
 

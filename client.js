@@ -5,7 +5,6 @@
  * https://mooncellwiki.github.io/prts-design/storybook/), MIT.
  * Two registered themes ride the two PRTS palettes:
  *   - `prts-dark`  "终端" — in-game terminal: #0f0f10 canvas, #18d1ff cyan accent.
- *   - `prts-light` "日间" — the site palette: #f5f5f5 canvas, #0098dc blue accent.
  * Both are alias-token overrides over the built-in palettes, plus one small
  * shell stylesheet that squares every corner (the PRTS frame language) and
  * tints the elevation hairline.
@@ -25,10 +24,9 @@ window.__ModuleLoader__.load({
     const STORAGE_KEY = 'prts-theme:choice';
     const CHOICES = [
       { id: 'prts-dark', label: '终端', hint: '暗色终端界面' },
-      { id: 'prts-light', label: '日间', hint: '站点亮色界面' },
       { id: 'default', label: '默认', hint: '跟随系统外观' },
     ];
-    const PRTS_IDS = ['prts-dark', 'prts-light'];
+    const PRTS_IDS = ['prts-dark'];
 
     /** PRTS "终端" (dark) palette. Values from packages/tokens, in-game terminal set. */
 
@@ -236,154 +234,6 @@ window.__ModuleLoader__.load({
     };
 
     /** PRTS "日间" (light) palette. Values from packages/tokens, site set. */
-    const LIGHT_TOKENS = {
-      ...PRTS_EXTRA_LIGHT,
-      // Canvas and surfaces
-      '--dsw-alias-bg-base': '#f5f5f5',
-      '--dsw-alias-bg-layer-1': '#ffffff',
-      '--dsw-alias-bg-layer-2': '#f5f5f5',
-      '--dsw-alias-bg-layer-3': '#ebebeb',
-      '--dsw-alias-bg-overlay': '#ffffff',
-      '--dsw-alias-bg-mask-1': 'rgba(15, 15, 16, 0.55)',
-      '--dsw-alias-bg-skeleton': 'rgba(0, 0, 0, 0.06)',
-      '--dsw-alias-bg-multi-select': '#eef0f1',
-      '--dsw-alias-bg-document-preview': '#eef0f1',
-      '--dsw-alias-bg-document-selection': 'rgba(0, 152, 220, 0.25)',
-      '--dsw-alias-label-document-preview': '#454647',
-
-      // Lines
-      '--dsw-alias-border-l1': '#e8eaeb',
-      '--dsw-alias-border-l2': '#d9dbdc',
-      '--dsw-alias-border-l3': '#c4c7c9',
-      '--dsw-alias-border-l4': '#aeb2b5',
-      '--dsw-alias-border-inverted': 'rgba(0, 0, 0, 0.05)',
-      '--dsw-alias-border-inverted2': 'rgba(0, 0, 0, 0.08)',
-      '--dsw-alias-border-selected': '#0098dc',
-
-      // Brand and buttons
-      '--dsw-alias-brand-primary': '#0098dc',
-      '--dsw-alias-brand-primary-invert': '#1d1f20',
-      '--dsw-alias-brand-text': '#0072a8',
-      '--dsw-alias-button-primary-fill': '#0098dc',
-      '--dsw-alias-button-primary-hover': '#0075a9',
-      '--dsw-alias-button-primary-dimmed': '#b8ddec',
-      '--dsw-alias-button-contrast-fill': '#1d1f20',
-      '--dsw-alias-button-elevated-fill': '#ffffff',
-      '--dsw-alias-button-floating-fill': '#ffffff',
-      '--dsw-alias-button-floating-hover': '#f5f5f5',
-      '--dsw-alias-switch-thumb': '#ffffff',
-
-      // Labels
-      '--dsw-alias-label-on-color': '#ffffff',
-      '--dsw-alias-label-primary': '#1d1f20',
-      '--dsw-alias-label-primary-bluish': '#1d1f20',
-      '--dsw-alias-label-primary-dimmed': '#2f3133',
-      '--dsw-alias-label-primary-inverted': '#ffffff',
-      '--dsw-alias-label-secondary': '#454647',
-      '--dsw-alias-label-tertiary': '#626262',
-      '--dsw-alias-label-caption': '#8d8d8d',
-      '--dsw-alias-label-dimmed': '#b1b1b1',
-      '--dsw-alias-label-shimmer': 'rgba(0, 0, 0, 0.22)',
-      '--dsw-alias-label-deep-diving': '#0098dc',
-      '--dsw-alias-link': '#0072a8',
-      '--dsw-alias-menu-icon': '#535353',
-
-      // States
-      '--dsw-alias-state-business-primary': '#0098dc',
-      '--dsw-alias-state-business-tertiary': '#b8ddec',
-      '--dsw-alias-state-done-primary': '#9266b2',
-      '--dsw-alias-state-error-primary': '#c8102e',
-      '--dsw-alias-state-error-secondary': '#d83c3c',
-      '--dsw-alias-state-idle-primary': '#8d8d8d',
-      '--dsw-alias-state-success-primary': '#1f8f5f',
-      '--dsw-alias-state-success-secondary': '#2fac78',
-      '--dsw-alias-state-warn-primary': '#b86f00',
-      '--dsw-alias-state-warn-secondary': '#eab841',
-      '--dsw-alias-state-warn-label': '#b86f00',
-
-      // Interaction
-      '--dsw-alias-interactive-bg-hover': 'rgba(0, 0, 0, 0.05)',
-      '--dsw-alias-interactive-bg-active': 'rgba(0, 0, 0, 0.09)',
-      '--dsw-alias-interactive-bg-hover-accent': 'rgba(0, 152, 220, 0.12)',
-      '--dsw-alias-interactive-bg-hover-danger': 'rgba(200, 16, 46, 0.10)',
-
-      // Chrome: sidebar, menus, cards
-      '--dsw-specific-sidebar-fill': '#fafafa',
-      '--dsw-specific-menu': 'rgba(255, 255, 255, 0.78)',
-      '--dsw-menu-surface-fill': 'rgba(255, 255, 255, 0.72)',
-      '--dsw-alias-menu-group-header-fill': 'rgba(250, 250, 250, 0.94)',
-      '--dsw-specific-selector': '#eef0f1',
-      '--dsw-specific-input-major': '#ffffff',
-      '--dsw-specific-tip': '#f5f5f5',
-      '--dsw-specific-sidebar-nav-item-active': '#ebebeb',
-      '--dsw-specific-sidebar-nav-item-active-accent': '#dcecf3',
-      '--dsw-alias-card-fill': '#ffffff',
-      '--dsw-alias-card-fill-hover': '#fafafa',
-      '--dsw-alias-card-tile-fill': 'rgba(0, 0, 0, 0.03)',
-      '--dsw-alias-settings-card-fill': '#ffffff',
-      '--dsw-alias-settings-card-stroke': '#e8eaeb',
-      '--dsw-alias-trajectory-accent': '#0098dc',
-      '--dsw-alias-turn-trigger-bg': '#ebebeb',
-      '--dsw-alias-turn-trigger-bg-hover': '#e0e3e4',
-
-      // Code and markdown
-      '--dsw-alias-markdown-code-block': '#eef0f1',
-      '--dsw-alias-markdown-code-block-banner': '#f5f5f5',
-      '--dsw-alias-markdown-code-segment-selected': '#ebebeb',
-      '--dsw-alias-markdown-code-segment-unselected': '#eef0f1',
-      '--dsw-alias-markdown-inline-code': '#ebebeb',
-      '--dsw-alias-markdown-placeholder': '#ebebeb',
-      '--dsw-alias-markdown-tag': '#ebebeb',
-      '--dsw-alias-markdown-citation': '#eef0f1',
-      '--dsw-alias-code-diff-added': 'rgba(31, 143, 95, 0.12)',
-      '--dsw-alias-code-diff-deleted': 'rgba(200, 16, 46, 0.10)',
-      '--dsw-alias-file-diff-added-bg': '#eaf6ef',
-      '--dsw-alias-file-diff-added-gutter': '#e0f0e6',
-      '--dsw-alias-file-diff-added-marker': '#1f8f5f',
-      '--dsw-alias-file-diff-deleted-bg': '#fbecee',
-      '--dsw-alias-file-diff-deleted-gutter': '#f6e0e3',
-      '--dsw-alias-file-diff-deleted-marker': '#c8102e',
-
-      // Overlays
-      '--dsw-alias-toast-bg': '#1d1f20',
-      '--dsw-alias-toast-label': '#ffffff',
-      '--dsw-alias-toast-action': '#5ddcff',
-      '--dsw-alias-tooltip-bg': '#1d1f20',
-      '--dsw-alias-tooltip-label': '#ffffff',
-      '--dsw-alias-hovercard-bg': '#1d1f20',
-      '--dsw-alias-hovercard-label-primary': '#ffffff',
-      '--dsw-alias-hovercard-label-secondary': '#c9c9c9',
-      '--dsw-alias-hovercard-label-tertiary': '#9c9e9f',
-      '--dsw-alias-hovercard-state-done': '#bf96ed',
-      '--dsw-alias-hovercard-state-error': '#ff5c5c',
-
-      // Scrollbars, charts, JSON tree
-      '--dsw-alias-scrollbar-bg-l1': '#c4c7c9',
-      '--dsw-alias-scrollbar-bg-l2': '#b1b1b1',
-      '--dsw-alias-scrollbar-hover-l1': '#aeb2b5',
-      '--dsw-alias-scrollbar-hover-l2': '#8d8d8d',
-      '--dsw-alias-chart-messages': '#0098dc',
-      '--dsw-alias-chart-system': '#8d8d8d',
-      '--dsw-alias-chart-tools': '#9266b2',
-      '--dsw-alias-json-tree-keyword': '#0072a8',
-      '--dsw-alias-json-tree-number': '#0072a8',
-      '--dsw-alias-json-tree-string': '#c82a36',
-      '--dsw-alias-json-tree-property': '#1f8f5f',
-      '--dsw-alias-json-tree-punctuation': '#1d1f20',
-      '--dsw-alias-json-tree-icon': '#8d8d8d',
-      '--dsw-alias-json-tree-hover': 'rgba(0, 152, 220, 0.06)',
-
-      // Conversation bubbles and illustrations
-      '--dsw-specific-bubble': '#eef5f8',
-      '--dsw-specific-bubble-highlight': '#dcecf3',
-      '--dsw-specific-guide-hero': '#ebebeb',
-      '--dsw-alias-illustration-background': '#f5f5f5',
-      '--dsw-alias-illustration-surface': '#ffffff',
-      '--dsw-alias-illustration-backing': '#ebebeb',
-      '--dsw-alias-illustration-detail': '#8d8d8d',
-      '--dsw-alias-illustration-inset': '#ebebeb',
-      '--dsw-alias-illustration-shadow': '#e8eaeb',
-    };
 
     /**
      * PRTS frame language: the design system cuts almost every corner square
@@ -406,10 +256,8 @@ window.__ModuleLoader__.load({
       return `${selector} {\n${body}\n}\n`;
     };
     const TOKEN_CSS =
-      "html[data-prts-theme='dark'] { color-scheme: dark; }\n" +
-      "html[data-prts-theme='light'] { color-scheme: light; }\n" +
-      tokenRules("html[data-prts-theme='dark'] body", DARK_TOKENS) +
-      tokenRules("html[data-prts-theme='light'] body", LIGHT_TOKENS);
+      "html[data-prts-theme] { color-scheme: dark; }\n" +
+      tokenRules('html[data-prts-theme] body', DARK_TOKENS);
 
     const STYLE = `
 html[data-prts-theme] body {
@@ -924,6 +772,34 @@ dialog[open]::backdrop {
 [role='dialog'] nav button[aria-current='true'] span {
   color: inherit;
 }
+/* Dialog surfaces: SettingsRoot portals {overlay, panel} beside #root and the
+   panel paints itself with --dsw-alias-bg-layer-2. That token always resolves,
+   yet an overlay can still come up in the opposite palette when the host paints
+   its box before the skin settles. Literal skin colours keep the panel, its
+   rail and its mask on the PRTS palette no matter who wrote the token first. */
+html[data-prts-theme='dark'] [role='dialog'][aria-modal='true'],
+html[data-prts-theme='dark'] [role='alertdialog'] {
+  background-color: #232425 !important;
+  color: #f0f0f0;
+}
+html[data-prts-theme='light'] [role='dialog'][aria-modal='true'],
+html[data-prts-theme='light'] [role='alertdialog'] {
+  background-color: #f5f5f5 !important;
+  color: #1d1f20;
+}
+html[data-prts-theme] [role='dialog'][aria-modal='true'] nav,
+html[data-prts-theme] [role='dialog'][aria-modal='true'] > div {
+  background-color: transparent !important;
+}
+html[data-prts-theme='dark'] [role='presentation'] > [aria-hidden='true'] {
+  background: rgba(6, 8, 10, 0.62) !important;
+  backdrop-filter: blur(2px);
+}
+html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
+  background: rgba(15, 15, 16, 0.42) !important;
+  backdrop-filter: blur(2px);
+}
+
 `;
 
     function readChoice() {
@@ -980,9 +856,7 @@ dialog[open]::backdrop {
         const root = document.documentElement;
 
         const paintSelection = (preference) => {
-          const skin = PRTS_IDS.includes(preference)
-            ? (preference === 'prts-dark' ? 'dark' : 'light')
-            : null;
+          const skin = PRTS_IDS.includes(preference) ? 'dark' : null;
           const paint = (el) => {
             if (!el) return;
             if (skin) el.setAttribute('data-prts-theme', skin);
@@ -990,6 +864,19 @@ dialog[open]::backdrop {
           };
           paint(document.documentElement);
           paint(document.body);
+          // Parts of the built-in stylesheet are keyed on the presenter's own
+          // `data-ds-dark-theme` marker rather than on tokens (the settings
+          // dialog is one of them). Keep that marker in sync with the skin so
+          // portalled overlays do not fall back to the opposite palette.
+          if (skin) {
+            if (skin === 'dark') {
+              document.body.setAttribute('data-ds-dark-theme', '');
+              document.documentElement.setAttribute('data-ds-theme-source', 'prts');
+            } else {
+              document.body.removeAttribute('data-ds-dark-theme');
+              document.documentElement.setAttribute('data-ds-theme-source', 'prts');
+            }
+          }
         };
 
         ctx.effect(() => {
@@ -1010,10 +897,6 @@ dialog[open]::backdrop {
         ctx.effect(
           () => theme.register({ id: 'prts-dark', colorScheme: 'dark', tokens: DARK_TOKENS }),
           'prts-theme: prts-dark registration',
-        );
-        ctx.effect(
-          () => theme.register({ id: 'prts-light', colorScheme: 'light', tokens: LIGHT_TOKENS }),
-          'prts-theme: prts-light registration',
         );
 
         // setTheme() is best effort: it keeps the service snapshot (and icon set)
@@ -1072,13 +955,14 @@ dialog[open]::backdrop {
           writeChoice('default');
         });
 
+
+
         ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
           name: 'settings.general.item',
           id: 'prts-theme',
           order: 12,
           inject: () => ({ readChoice, selectTheme }),
         }, PrtsThemeRow)), 'prts-theme: settings row');
-
 
 
       },

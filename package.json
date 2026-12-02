@@ -1,7 +1,7 @@
 {
   "name": "@yunkersek/dsh-prts-theme",
   "version": "1.0.2",
-  "description": "PRTS theme for DeepSeek Harness (DSH) Web GUI: terminal-dark and daylight palettes, redrawn controls, square progress meters, PRTS dropdowns and dialogs.",
+  "description": "PRTS theme for DeepSeek Harness (DSH) Web GUI: terminal-dark palette, redrawn controls, square progress meters, PRTS dropdowns and dialogs.",
   "type": "module",
   "exports": {
     ".": "./index.js",
