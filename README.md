@@ -91,7 +91,14 @@ plugin_manager action=install_bundle target=E:\Codes\prts-theme
 - 注册 `prts-dark` 后用 `ctx.theme.setTheme('prts-dark')` 把服务快照对齐（尽力而为，配色不依赖它）；不再提供选择器，也不再把偏好交还 `system`。
 - 监听 `theme/change`：无论服务把偏好改成什么，都立刻按皮肤重新着色，并同步 `data-ds-dark-theme` / `data-ds-theme-source`，让内置快照翻不回浅色。
 - 样式覆盖（圆角/焦点/选中/角标）由 `ctx.effect` 注册一份全局 `<style>`，卸载时自动清理。
-- 内置「外观」块是宿主 slot，无法注销，改成运行时隐藏：按标题「外观」定位，向上找到只包住这一块的容器加 `data-prts-hidden`，MutationObserver 60ms 去抖跟随设置面板开合。
+- 内置「外观」块是宿主 slot，无法注销，改成运行时隐藏：不认标题文案（切到英文/日文就失效），而是找「三个主题按钮」——按 `Light/Dark/System`、`浅色/深色/跟随系统`、`ライト/ダーク/システム` 等标签分组，命中同一父级的三个按钮后，向上爬到「只包这三个按钮」的最大容器（`cubeZone`），连同左侧标题列一起盖上 `data-prts-hidden`；MutationObserver 60ms 去抖跟随设置面板开合。
+- 开关按 prts-design `form.css` 重绘：40×22 直角轨道、16×16 白色方块扣手贴边 3px、选中时右移 18px；关=`neutral-500`、开=`blue-600`（#0075a9）。旋钮是子元素（`[role='switch'] > *`）或伪元素两种实现都覆盖。
+
+## 开关与外观块（1.0.4）
+
+- 开关（`[role='switch']`）按 `form.css` 重绘，规格见上节最后一条。
+- 内置「外观」块按**按钮标签**识别，不依赖界面语言，因此在英文 / 日文 / 韩文界面下同样会被隐藏；标签全不命中时退回「Appearance / 外观 / 外観 / 表示 / 모양」标题匹配。
+- 视觉对照页：`docs/switch-harness.html`（左＝未隐藏 + 原始开关，右＝隐藏后的英文与中文两套对话框）。
 
 ## 与已装插件的冲突
 

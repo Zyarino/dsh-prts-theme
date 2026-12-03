@@ -1,6 +1,6 @@
 {
   "name": "@yunkersek/dsh-prts-theme",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "PRTS (Arknights terminal) theme for the DeepSeek Harness Web GUI: dark palette, redrawn controls, square progress meters, PRTS dropdowns and dialogs. Always-on while enabled; the built-in appearance switcher is hidden.",
   "type": "module",
   "exports": {

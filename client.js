@@ -721,23 +721,18 @@ html[data-prts-theme] body {
 /* .ak-dialog — square plate, 1px hairline, accent stub on the top edge */
 [role='dialog'][aria-modal='true'],
 [role='alertdialog'] {
-  position: relative;
   border: 1px solid var(--prts-menu-border);
   border-radius: 0 !important;
-  background: var(--dsw-alias-bg-layer-1);
+  background-color: var(--dsw-alias-bg-layer-1);
+  background-image: linear-gradient(
+    to right,
+    var(--dsw-alias-brand-primary) 0 84px,
+    transparent 84px
+  );
+  background-repeat: no-repeat;
+  background-position: top left;
+  background-size: 100% 2px;
   box-shadow: var(--prts-dialog-shadow);
-}
-[role='dialog'][aria-modal='true']::before,
-[role='alertdialog']::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 84px;
-  height: 2px;
-  background: var(--dsw-alias-brand-primary);
-  pointer-events: none;
-  z-index: 2;
 }
 /* .ak-dialog::backdrop — dim once, blur 2px, no colour cast */
 [role='presentation']:has(> [role='dialog'][aria-modal='true']) > [aria-hidden='true'] {
@@ -777,18 +772,17 @@ dialog[open]::backdrop {
    yet an overlay can still come up in the opposite palette when the host paints
    its box before the skin settles. Literal skin colours keep the panel, its
    rail and its mask on the PRTS palette no matter who wrote the token first. */
-html[data-prts-theme='dark'] [role='dialog'][aria-modal='true'],
-html[data-prts-theme='dark'] [role='alertdialog'] {
+html[data-prts-theme='dark'] [role='dialog'][data-shortcut-modal='settings'],
+html[data-prts-theme='dark'] [role='dialog'][data-shortcut-modal='settings'] [class*='panel'] {
   background-color: #232425 !important;
   color: #f0f0f0;
 }
-html[data-prts-theme='light'] [role='dialog'][aria-modal='true'],
-html[data-prts-theme='light'] [role='alertdialog'] {
+html[data-prts-theme='light'] [role='dialog'][data-shortcut-modal='settings'] {
   background-color: #f5f5f5 !important;
   color: #1d1f20;
 }
-html[data-prts-theme] [role='dialog'][aria-modal='true'] nav,
-html[data-prts-theme] [role='dialog'][aria-modal='true'] > div {
+html[data-prts-theme] [data-shortcut-modal='settings'] nav,
+html[data-prts-theme] [data-shortcut-modal='settings'] > div {
   background-color: transparent !important;
 }
 html[data-prts-theme='dark'] [role='presentation'] > [aria-hidden='true'] {
@@ -800,6 +794,84 @@ html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
   backdrop-filter: blur(2px);
 }
 
+
+/* Switches follow prts-design form.css: a square 40x22 track, a 16x16 white
+   square knob sitting 3px in from the edge, and the knob travelling exactly
+   18px when checked. Off is neutral-500, on is the in-game toggle blue. */
+[role='switch'],
+input[type='checkbox'][role='switch'] {
+  box-sizing: border-box !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #626262 !important;
+  box-shadow: none !important;
+  position: relative !important;
+  display: inline-block !important;
+  flex: none !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+  transition: background 120ms linear !important;
+}
+
+[role='switch'][aria-checked='true'],
+[role='switch'][data-state='checked'],
+input[type='checkbox'][role='switch']:checked {
+  background: #0075a9 !important;
+}
+
+[role='switch']:disabled,
+[role='switch'][aria-disabled='true'] {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+[role='switch'] > * {
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: transform 120ms ease !important;
+}
+
+[role='switch'][aria-checked='true'] > *,
+[role='switch'][data-state='checked'] > * {
+  transform: translateX(18px) !important;
+}
+
+/* Implementations that paint the knob with a pseudo element instead. */
+[role='switch']:not(:has(> *))::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  transition: transform 120ms ease !important;
+}
+
+[role='switch'][aria-checked='true']:not(:has(> *))::before,
+[role='switch'][data-state='checked']:not(:has(> *))::before {
+  transform: translateX(18px) !important;
+}
 
 /* The built-in appearance block is hidden while this skin is active. */
 [data-prts-hidden] { display: none !important; }
@@ -936,24 +1008,98 @@ html[data-prts-theme='light'] [role='presentation'] > [aria-hidden='true'] {
         /* The built-in "外观" block (浅色 / 深色 / 跟随系统) is a host slot we
            cannot unregister, so it is hidden: find its heading, walk up until the
            container would start swallowing the next section, and drop that node. */
+        const THEME_CUBE_LABELS = /^(light|dark|system|浅色|深色|跟随系统|浅色模式|深色模式|跟随系统外观|ライト|ダーク|システム|라이트|다크|시스템)$/i;
+        const FONT_ROW_LABELS = /(font size|字号|フォントサイズ|글꼴 크기)/i;
+        const THEME_HEADING_LABELS = /^(appearance|外观|外觀|表示|外観|모양)$/i;
+
         const hideBuiltinAppearance = () => {
           const dialogs = document.querySelectorAll(
             "[role='dialog'][aria-modal='true'], [role='alertdialog']",
           );
           for (const dialog of dialogs) {
-            if (!(dialog.textContent || '').includes('外观')) continue;
-            for (const node of dialog.querySelectorAll('*')) {
-              if (node.children.length > 2) continue;
-              if ((node.textContent || '').trim() !== '外观') continue;
-              let card = node;
-              for (let depth = 0; depth < 4; depth += 1) {
-                const parent = card.parentElement;
-                if (!parent || parent === dialog) break;
-                if ((parent.textContent || '').includes('字号大小')) break;
-                card = parent;
+            if (dialog.querySelector('[data-prts-hidden]')) continue;
+            /* The cubes only live in the settings sheet. Guarding here keeps the
+                 scan away from unrelated full-page overlays (the DeepSeek
+                 account sheet, checkout flows, pickers). */
+            if (!dialog.hasAttribute('data-shortcut-modal') && !dialog.querySelector('nav')) {
+              continue;
+            }
+            /* 1) the three theme cubes: group buttons by their parent and keep the
+                  first group that has at least three theme words. Labels are the
+                  only locale-independent handle; the heading is not. */
+            const groups = new Map();
+            for (const control of dialog.querySelectorAll("button,[role='radio'],[role='option']")) {
+              const label = (control.textContent || '').trim().replace(/\s+/g, ' ');
+              if (!THEME_CUBE_LABELS.test(label)) continue;
+              const parent = control.parentElement;
+              if (!parent) continue;
+              const bucket = groups.get(parent) || [];
+              bucket.push(control);
+              groups.set(parent, bucket);
+            }
+            let row = null;
+            for (const [parent, controls] of groups) {
+              if (controls.length >= 3) { row = parent; break; }
+            }
+            if (!row) {
+              /* 2) fallback: a heading whose text is "Appearance" in some language. */
+              for (const node of dialog.querySelectorAll('*')) {
+                if (node.children.length > 2) continue;
+                if (!THEME_HEADING_LABELS.test((node.textContent || '').trim())) continue;
+                let card = node;
+                for (let depth = 0; depth < 4; depth += 1) {
+                  const parent = card.parentElement;
+                  if (!parent || parent === dialog) break;
+                  if (FONT_ROW_LABELS.test(parent.textContent || '')) break;
+                  card = parent;
+                }
+                card.setAttribute('data-prts-hidden', '');
+                break;
               }
-              card.setAttribute('data-prts-hidden', '');
-              break;
+              continue;
+            }
+            /* 3) hide the row, then climb through single-purpose wrappers until the
+                  next section (font size) would be swallowed. */
+            row.setAttribute('data-prts-hidden', '');
+            let card = row;
+            for (let depth = 0; depth < 3; depth += 1) {
+              const parent = card.parentElement;
+              if (!parent || parent === dialog) break;
+              if (parent.children.length !== 1) break;
+              if (FONT_ROW_LABELS.test(parent.textContent || '')) break;
+              parent.setAttribute('data-prts-hidden', '');
+              card = parent;
+            }
+            /* Climb through wrappers while the only controls inside are the three
+                 cubes — that swallows the label column too, because the row is
+                 [label][control] and the heading lives in the label column. The
+                 climb stops at the section wrapper, which also holds the font-size
+                 control. */
+            const cubeZone = (node) => {
+              if (FONT_ROW_LABELS.test(node.textContent || '')) return false;
+              const controls = node.querySelectorAll(
+                "button,input,select,textarea,[role='radio'],[role='option'],[role='switch']",
+              );
+              if (controls.length === 0 || controls.length > 3) return false;
+              return Array.from(controls).every((control) =>
+                THEME_CUBE_LABELS.test((control.textContent || '').trim().replace(/\s+/g, ' ')),
+              );
+            };
+            let cardBlock = row;
+            for (let depth = 0; depth < 4; depth += 1) {
+              const parent = cardBlock.parentElement;
+              if (!parent || parent === dialog) break;
+              if (!cubeZone(parent)) break;
+              parent.setAttribute('data-prts-hidden', '');
+              cardBlock = parent;
+            }
+            /* Belt and braces: a text-only caption right above the cubes. */
+            let prev = cardBlock.previousElementSibling;
+            for (let depth = 0; depth < 2 && prev; depth += 1) {
+              if (prev.querySelector("button,input,select,textarea,[role]")) break;
+              if ((prev.textContent || '').trim().length > 120) break;
+              prev.setAttribute('data-prts-hidden', '');
+              prev = prev.previousElementSibling;
             }
           }
         };
